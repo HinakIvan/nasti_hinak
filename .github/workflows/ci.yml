@@ -25,3 +25,5 @@ jobs:
         run: npm run build
         env:
           DATABASE_URL: postgresql://placeholder:placeholder@127.0.0.1:5432/frameup
+      - name: Verify Docker image
+        run: docker build --tag nasti-hinak-frame-up:ci .
