@@ -50,9 +50,9 @@ export async function GET() {
         data: {
           status,
           encodeProgress: Math.max(0, Math.min(100, Number(remote.encodeProgress ?? 0))),
-          durationSeconds: Number.isFinite(remote.length) ? remote.length : null,
-          width: Number.isFinite(remote.width) ? remote.width : null,
-          height: Number.isFinite(remote.height) ? remote.height : null,
+          durationSeconds: typeof remote.length === "number" && Number.isFinite(remote.length) ? remote.length : null,
+          width: typeof remote.width === "number" && Number.isFinite(remote.width) ? remote.width : null,
+          height: typeof remote.height === "number" && Number.isFinite(remote.height) ? remote.height : null,
           thumbnailUrl: remote.thumbnailUrl ?? null,
           availableResolutions: remote.availableResolutions ?? null,
         },
