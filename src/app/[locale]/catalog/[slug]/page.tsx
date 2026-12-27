@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MobileNav } from "@/components/mobile-nav";
+import { AddToCartButton } from "@/components/add-to-cart-button";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import type { Locale } from "@/i18n/dictionaries";
@@ -42,7 +43,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
             <p className="product-detail__description">{isRu ? product.ru : product.description}</p>
             <div className="product-detail__price-row"><span>{isRu ? "СТОИМОСТЬ" : "PRICE"}</span><strong>{product.price}</strong></div>
             <p className="product-detail__notice">{isRu ? "Покупка и личный кабинет будут подключены на следующем этапе." : "Checkout and your personal account will be connected in a later stage."}</p>
-            <Link href={`/${locale}/catalog`} className="button-primary">{isRu ? "СМОТРЕТЬ ДРУГИЕ ПРОДУКТЫ" : "EXPLORE MORE"} <span>↗</span></Link>
+            <AddToCartButton product={{slug:product.slug,title:product.title,price:Number(product.price.replace("€","")),category:product.category,level:product.level}} locale={locale as Locale} />\n            <Link href={`/${locale}/catalog`} className="text-link product-detail__more">{isRu ? "СМОТРЕТЬ ДРУГИЕ ПРОДУКТЫ" : "EXPLORE MORE"} ↗</Link>
           </div>
         </div>
         <section className="product-detail__included"><p className="eyebrow">{isRu ? "ОПЫТ FRAME UP" : "THE FRAME UP EXPERIENCE"}</p><h2 className="display-title">{isRu ? "Учись в своём темпе." : "Learn at your own pace."}</h2><p>{isRu ? "Детальный разбор, понятная структура и возможность возвращаться к материалу, чтобы постепенно развивать собственное движение." : "A detailed breakdown, a clear structure and the freedom to revisit the material as you develop your own movement vocabulary."}</p></section>
