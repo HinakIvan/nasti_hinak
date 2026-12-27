@@ -8,6 +8,13 @@ export const dynamic = "force-dynamic";
 const mimeToExtension: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/avif": "avif" };
 
 export async function POST(request: NextRequest) {
+  const origin = request.headers.get("origin");
+  if (origin) {
+    try {
+      const expected = (request.headers.get("x-forwarded-host") || request.headers.get("host") || request.nextUrl.host).split(",")[0].trim().toLowerCase();
+      if (new URL(origin).host.toLowerCase() !== expected) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    } catch { return NextResponse.json({ error: "Forbidden" }, { status: 403 }); }
+  }
   if (!(await isAdminAuthenticated())) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const zone = process.env.BUNNY_STORAGE_ZONE?.trim();
   const apiKey = process.env.BUNNY_STORAGE_API_KEY?.trim();
