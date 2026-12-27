@@ -49,6 +49,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
         slug, type: type as "CHOREOGRAPHY_BREAKDOWN" | "SOLO_PRODUCTION" | "ONLINE_PROGRAM" | "INDIVIDUAL_ONLINE", priceCents: Math.round(price * 100), difficulty: difficulty ? String(difficulty) as "BEGINNER" | "INTERMEDIATE" | "ADVANCED" | "ALL_LEVELS" : null,
         coverImageUrl: typeof body.coverImageUrl === "string" ? body.coverImageUrl : current.coverImageUrl,
       } });
+      if (slug !== current.slug) await tx.bunnyVideo.updateMany({ where: { productSlug: current.slug }, data: { productSlug: slug } });
       for (const translation of translationData) {
         await tx.productTranslation.upsert({
           where: { productId_locale: { productId: id, locale: translation.locale } },
