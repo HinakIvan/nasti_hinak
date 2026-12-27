@@ -37,25 +37,26 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || !Number.isFinite(price) || price < 0 || price > 100000) return NextResponse.json({ error: "Check the product URL and price." }, { status: 400 });
     if (typeof type !== "string" || !["CHOREOGRAPHY_BREAKDOWN", "SOLO_PRODUCTION", "ONLINE_PROGRAM", "INDIVIDUAL_ONLINE"].includes(type)) return NextResponse.json({ error: "Choose a valid product type." }, { status: 400 });
     if (difficulty !== null && difficulty !== "" && !["BEGINNER", "INTERMEDIATE", "ADVANCED", "ALL_LEVELS"].includes(String(difficulty))) return NextResponse.json({ error: "Choose a valid difficulty." }, { status: 400 });
-    const translations = await prisma.productTranslation.findMany({ where: { productId: id } });
-    const translationData = [];
+    const translationData: Array<{ locale: "EN" | "RU"; value: Record<string, unknown> }> = [];
     for (const [locale, value] of [["EN", en], ["RU", ru]] as const) {
       if (!value) continue;
       const title = typeof value.title === "string" ? value.title.trim() : "";
       if (!title) return NextResponse.json({ error: "Titles in both languages are required." }, { status: 400 });
-      translationData.push(prisma.productTranslation.upsert({
-        where: { productId_locale: { productId: id, locale } },
-        create: { productId: id, locale, title, shortDescription: typeof value.shortDescription === "string" ? value.shortDescription.slice(0, 280) : null, description: typeof value.description === "string" ? value.description : null },
-        update: { title, shortDescription: typeof value.shortDescription === "string" ? value.shortDescription.slice(0, 280) : null, description: typeof value.description === "string" ? value.description : null },
-      }));
+      translationData.push({ locale, value: { title, shortDescription: typeof value.shortDescription === "string" ? value.shortDescription.slice(0, 280) : null, description: typeof value.description === "string" ? value.description : null } });
     }
-    await prisma.$transaction([
-      prisma.product.update({ where: { id }, data: {
+    await prisma.$transaction(async (tx) => {
+      await tx.product.update({ where: { id }, data: {
         slug, type, priceCents: Math.round(price * 100), difficulty: difficulty ? String(difficulty) as "BEGINNER" | "INTERMEDIATE" | "ADVANCED" | "ALL_LEVELS" : null,
         coverImageUrl: typeof body.coverImageUrl === "string" ? body.coverImageUrl : current.coverImageUrl,
-      } }),
-      ...translationData,
-    ]);
+      } });
+      for (const translation of translationData) {
+        await tx.productTranslation.upsert({
+          where: { productId_locale: { productId: id, locale: translation.locale } },
+          create: { productId: id, locale: translation.locale, ...translation.value },
+          update: translation.value,
+        });
+      }
+    });
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error("Admin product update failed:", error);
