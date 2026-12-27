@@ -5,6 +5,9 @@ import { AddToCartButton } from "@/components/add-to-cart-button";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import type { Locale } from "@/i18n/dictionaries";
+import { prisma } from "@/lib/prisma";
+
+export const dynamic = "force-dynamic";
 
 const catalogue = [
   { slug: "movement-foundations", title: "Movement Foundations", category: "TECHNIQUE", level: "ALL LEVELS", price: "€25", description: "Build a confident relationship with movement through a thoughtful sequence of foundations, mobility and musical awareness.", ru: "Развивай уверенность в движении через последовательную работу с базой, мобильностью и музыкальностью." },
@@ -28,7 +31,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   const categoryRu: Record<string,string> = { TECHNIQUE: "ТЕХНИКА", CHOREOGRAPHY: "ХОРЕОГРАФИЯ", "SOLO PRODUCTION": "СОЛЬНАЯ ПОСТАНОВКА", "ONLINE PROGRAM": "ОНЛАЙН-ПРОГРАММА" };
   const levelRu: Record<string,string> = { "ALL LEVELS": "ДЛЯ ВСЕХ УРОВНЕЙ", INTERMEDIATE: "СРЕДНИЙ УРОВЕНЬ", ADVANCED: "ПРОДВИНУТЫЙ УРОВЕНЬ" };
   const category = isRu ? (categoryRu[product.category] ?? product.category) : product.category;
-  const level = isRu ? (levelRu[product.level] ?? product.level) : product.level;
+  const level = isRu ? (levelRu[product.level] ?? product.level) : product.level;\n  const trailerVideo = await prisma.bunnyVideo.findFirst({ where: { productSlug: slug, kind: "TRAILER", status: "READY" }, orderBy: { updatedAt: "desc" } });\n  const trailerEmbedUrl = trailerVideo && process.env.BUNNY_STREAM_LIBRARY_ID ? `https://player.mediadelivery.net/embed/${process.env.BUNNY_STREAM_LIBRARY_ID}/${trailerVideo.videoId}` : null;
   return (
     <>
       <SiteHeader locale={locale as Locale} />
