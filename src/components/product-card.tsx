@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Locale } from "@/i18n/dictionaries";
+import { AddToCartButton } from "@/components/add-to-cart-button";
 
 type ProductCardData = {
   slug: string;
