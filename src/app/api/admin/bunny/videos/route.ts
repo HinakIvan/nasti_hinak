@@ -27,24 +27,24 @@ export async function GET() {
 
   try {
     const savedVideos = await prisma.bunnyVideo.findMany({ orderBy: { createdAt: "desc" } });
-    const providerResponse = await fetch(
-      `https://video.bunnycdn.com/library/${config.libraryId}/videos?page=1&itemsPerPage=1000&orderBy=date`,
-      { headers: { Accept: "application/json", AccessKey: config.apiKey }, cache: "no-store" },
-    );
 
-    if (!providerResponse.ok) {
-      const details = (await providerResponse.text()).slice(0, 300);
-      console.error("Bunny list videos failed:", providerResponse.status, details);
-      return NextResponse.json({ error: `Bunny could not return the video list (HTTP ${providerResponse.status}).` }, { status: 502 });
-    }
-
-    const providerData = await providerResponse.json() as { items?: BunnyVideoResponse[] };
-    const byId = new Map((providerData.items ?? []).map((video) => [video.guid, video]));
-
+    // Read each saved video's canonical state from Get Video, rather than relying on
+    // the paginated library listing which can lag behind a completed TUS upload.
     const syncedVideos = await Promise.all(savedVideos.map(async (saved) => {
-      const remote = byId.get(saved.videoId);
-      if (!remote) return saved;
-      const status = bunnyStatus(Number(remote.status ?? 0));
+      const providerResponse = await fetch(
+        `https://video.bunnycdn.com/library/${config.libraryId}/videos/${encodeURIComponent(saved.videoId)}`,
+        { headers: { Accept: "application/json", AccessKey: config.apiKey }, cache: "no-store" },
+      );
+
+      if (!providerResponse.ok) {
+        const details = (await providerResponse.text()).slice(0, 300);
+        console.error("Bunny Get Video failed:", saved.videoId, providerResponse.status, details);
+        return saved;
+      }
+
+      const remote = await providerResponse.json() as BunnyVideoResponse;
+      const rawStatus = typeof remote.status === "number" ? remote.status : 0;
+      const status = bunnyStatus(rawStatus);
       return prisma.bunnyVideo.update({
         where: { id: saved.id },
         data: {
