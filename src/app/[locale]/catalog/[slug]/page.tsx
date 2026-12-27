@@ -24,7 +24,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   if (locale !== "en" && locale !== "ru") notFound();
   const product = catalogue.find((item) => item.slug === slug);
   if (!product) notFound();
-  const isRu = locale === "ru";
+  const isRu = locale === "ru";\n  const categoryRu: Record<string,string> = { TECHNIQUE: "ТЕХНИКА", CHOREOGRAPHY: "ХОРЕОГРАФИЯ", "SOLO PRODUCTION": "СОЛЬНАЯ ПОСТАНОВКА", "ONLINE PROGRAM": "ОНЛАЙН-ПРОГРАММА" };\n  const levelRu: Record<string,string> = { "ALL LEVELS": "ДЛЯ ВСЕХ УРОВНЕЙ", INTERMEDIATE: "СРЕДНИЙ УРОВЕНЬ", ADVANCED: "ПРОДВИНУТЫЙ УРОВЕНЬ" };\n  const category = isRu ? (categoryRu[product.category] ?? product.category) : product.category;\n  const level = isRu ? (levelRu[product.level] ?? product.level) : product.level;
   return (
     <>
       <SiteHeader locale={locale as Locale} />
@@ -32,18 +32,18 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
         <Link href={`/${locale}/catalog`} className="text-link">← {isRu ? "НАЗАД В КАТАЛОГ" : "BACK TO COLLECTION"}</Link>
         <div className="product-detail__grid">
           <div className="product-detail__visual">
-            <span className="product-detail__visual-label">FRAME UP / {product.category}</span>
+            <span className="product-detail__visual-label">FRAME UP / {category}</span>
             <span className="product-detail__visual-figure" aria-hidden="true" />
             <span className="product-detail__visual-caption">{isRu ? "ВИДЕО-ПРЕВЬЮ БУДЕТ ДОБАВЛЕНО" : "VIDEO PREVIEW TO BE ADDED"}</span>
           </div>
           <div className="product-detail__info">
-            <p className="eyebrow">{product.category}</p>
+            <p className="eyebrow">{category}</p>
             <h1 className="display-title">{product.title}.</h1>
-            <p className="product-detail__level">{product.level}</p>
+            <p className="product-detail__level">{level}</p>
             <p className="product-detail__description">{isRu ? product.ru : product.description}</p>
             <div className="product-detail__price-row"><span>{isRu ? "СТОИМОСТЬ" : "PRICE"}</span><strong>{product.price}</strong></div>
             <p className="product-detail__notice">{isRu ? "Покупка и личный кабинет будут подключены на следующем этапе." : "Checkout and your personal account will be connected in a later stage."}</p>
-            <AddToCartButton product={{slug:product.slug,title:product.title,price:Number(product.price.replace("€","")),category:product.category,level:product.level}} locale={locale as Locale} />\n            <Link href={`/${locale}/catalog`} className="text-link product-detail__more">{isRu ? "СМОТРЕТЬ ДРУГИЕ ПРОДУКТЫ" : "EXPLORE MORE"} ↗</Link>
+            <AddToCartButton product={{slug:product.slug,title:product.title,price:Number(product.price.replace("€","")),category,level}} locale={locale as Locale} />\n            <Link href={`/${locale}/catalog`} className="text-link product-detail__more">{isRu ? "СМОТРЕТЬ ДРУГИЕ ПРОДУКТЫ" : "EXPLORE MORE"} ↗</Link>
           </div>
         </div>
         <section className="product-detail__included"><p className="eyebrow">{isRu ? "ОПЫТ FRAME UP" : "THE FRAME UP EXPERIENCE"}</p><h2 className="display-title">{isRu ? "Учись в своём темпе." : "Learn at your own pace."}</h2><p>{isRu ? "Детальный разбор, понятная структура и возможность возвращаться к материалу, чтобы постепенно развивать собственное движение." : "A detailed breakdown, a clear structure and the freedom to revisit the material as you develop your own movement vocabulary."}</p></section>
