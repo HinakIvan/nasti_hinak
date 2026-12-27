@@ -97,6 +97,7 @@ model Product {
   durationMinutes Int?
   trailerVideoId  String?
   fullVideoId     String?
+  coverImageUrl   String?             @db.Text
   translations    ProductTranslation[]
   categories      ProductCategory[]
   bundleItems     BundleItem[]
