@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Locale } from "@/i18n/dictionaries";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { CartIndicator } from "@/components/cart-indicator";
 
 export function SiteHeader({ locale }: { locale: Locale }) {
   const isRu = locale === "ru";
@@ -17,7 +18,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
       </nav>
       <div className="header-actions">
         <LanguageSwitcher locale={locale} returnTo={`/${locale}`} />
-        <span className="cart-soon" aria-label={isRu ? "Корзина появится позже" : "Shopping bag coming soon"}>BAG <b>0</b></span>
+        <CartIndicator locale={locale} />
       </div>
     </header>
   );
