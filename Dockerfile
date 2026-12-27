@@ -10,6 +10,9 @@ RUN npm install --no-audit --no-fund
 FROM base AS builder
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
+# Build-time placeholder only: Next.js evaluates API route modules during build.
+# Runtime uses the real DATABASE_URL supplied by Railway.
+ENV DATABASE_URL=postgresql://placeholder:placeholder@127.0.0.1:5432/frameup
 RUN npm run db:generate
 RUN npm run build
 
