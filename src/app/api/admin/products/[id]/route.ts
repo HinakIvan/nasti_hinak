@@ -47,7 +47,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     await prisma.$transaction(async (tx) => {
       await tx.product.update({ where: { id }, data: {
         slug, type: type as "CHOREOGRAPHY_BREAKDOWN" | "SOLO_PRODUCTION" | "ONLINE_PROGRAM" | "INDIVIDUAL_ONLINE", priceCents: Math.round(price * 100), difficulty: difficulty ? String(difficulty) as "BEGINNER" | "INTERMEDIATE" | "ADVANCED" | "ALL_LEVELS" : null,
-        coverImageUrl: typeof body.coverImageUrl === "string" ? body.coverImageUrl : current.coverImageUrl,
+        coverImageUrl: body.coverImageUrl === null ? null : typeof body.coverImageUrl === "string" ? body.coverImageUrl : current.coverImageUrl,
       } });
       if (slug !== current.slug) await tx.bunnyVideo.updateMany({ where: { productSlug: current.slug }, data: { productSlug: slug } });
       for (const translation of translationData) {
