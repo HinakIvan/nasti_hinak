@@ -31,7 +31,9 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   const categoryRu: Record<string,string> = { TECHNIQUE: "ТЕХНИКА", CHOREOGRAPHY: "ХОРЕОГРАФИЯ", "SOLO PRODUCTION": "СОЛЬНАЯ ПОСТАНОВКА", "ONLINE PROGRAM": "ОНЛАЙН-ПРОГРАММА" };
   const levelRu: Record<string,string> = { "ALL LEVELS": "ДЛЯ ВСЕХ УРОВНЕЙ", INTERMEDIATE: "СРЕДНИЙ УРОВЕНЬ", ADVANCED: "ПРОДВИНУТЫЙ УРОВЕНЬ" };
   const category = isRu ? (categoryRu[product.category] ?? product.category) : product.category;
-  const level = isRu ? (levelRu[product.level] ?? product.level) : product.level;\n  const trailerVideo = await prisma.bunnyVideo.findFirst({ where: { productSlug: slug, kind: "TRAILER", status: "READY" }, orderBy: { updatedAt: "desc" } });\n  const trailerEmbedUrl = trailerVideo && process.env.BUNNY_STREAM_LIBRARY_ID ? `https://player.mediadelivery.net/embed/${process.env.BUNNY_STREAM_LIBRARY_ID}/${trailerVideo.videoId}` : null;
+  const level = isRu ? (levelRu[product.level] ?? product.level) : product.level;
+  const trailerVideo = await prisma.bunnyVideo.findFirst({ where: { productSlug: slug, kind: "TRAILER", status: "READY" }, orderBy: { updatedAt: "desc" } });
+  const trailerEmbedUrl = trailerVideo && process.env.BUNNY_STREAM_LIBRARY_ID ? `https://player.mediadelivery.net/embed/${process.env.BUNNY_STREAM_LIBRARY_ID}/${trailerVideo.videoId}` : null;
   return (
     <>
       <SiteHeader locale={locale as Locale} />
