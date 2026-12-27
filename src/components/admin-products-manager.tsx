@@ -144,7 +144,7 @@ export function AdminProductsManager({ locale }: { locale: "en" | "ru" }) {
       {loading && <p className="admin-empty">{ru ? "Загружаем товары…" : "Loading products…"}</p>}
       {!loading && items.length === 0 && <p className="admin-empty">{ru ? "Товаров пока нет." : "No products yet."}</p>}
       {items.map((product) => <article className="admin-product-row" key={product.id}>
-        <div className="admin-product-row__cover">{product.coverImageUrl ? <img src={product.coverImageUrl} alt="" /> : <span>NH</span>}</div>
+        <div className="admin-product-row__cover" role={product.coverImageUrl ? "img" : undefined} aria-label={product.coverImageUrl ? (ru ? "Обложка товара" : "Product cover") : undefined} style={product.coverImageUrl ? { backgroundImage: `url("${product.coverImageUrl}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}>{!product.coverImageUrl && <span>NH</span>}</div>
         <div className="admin-product-row__main"><strong>{product.translations[ru ? "ru" : "en"]?.title ?? product.slug}</strong><small>{product.slug} · €{(product.priceCents / 100).toFixed(2)}</small><span className={`admin-product-status admin-product-status--${product.status.toLowerCase()}`}>{statusText(product.status)}</span></div>
         <div className="admin-product-row__actions">
           <button type="button" onClick={() => edit(product)}>{ru ? "РЕДАКТИРОВАТЬ" : "EDIT"}</button>
@@ -180,7 +180,7 @@ export function AdminProductsManager({ locale }: { locale: "en" | "ru" }) {
       <div className="admin-cover-editor">
         <div><p className="eyebrow">{ru ? "ОБЛОЖКА ТОВАРА" : "PRODUCT COVER"}</p><strong>{ru ? "Вертикальное фото 9:16" : "Vertical image · 9:16"}</strong><small>{ru ? "Рекомендуется JPG, PNG или WebP. До 12 МБ." : "JPG, PNG or WebP recommended. Up to 12 MB."}</small></div>
         <label className="admin-cover-picker"><input type="file" accept="image/jpeg,image/png,image/webp,image/avif" disabled={uploadingCover} onChange={(e) => void uploadCover(e.target.files?.[0])} /><span>{uploadingCover ? (ru ? "ЗАГРУЖАЕМ…" : "UPLOADING…") : (ru ? "ВЫБРАТЬ ФОТО" : "CHOOSE IMAGE")}</span></label>
-        {draft.coverImageUrl && <div className="admin-cover-preview"><img src={draft.coverImageUrl} alt="Product cover preview" /><button type="button" onClick={() => update("coverImageUrl", "")}>{ru ? "УБРАТЬ ОБЛОЖКУ" : "REMOVE COVER"}</button></div>}
+        {draft.coverImageUrl && <div className="admin-cover-preview"><div role="img" aria-label="Product cover preview" style={{ backgroundImage: `url("${draft.coverImageUrl}")`, backgroundSize: "cover", backgroundPosition: "center" }} /><button type="button" onClick={() => update("coverImageUrl", "")}>{ru ? "УБРАТЬ ОБЛОЖКУ" : "REMOVE COVER"}</button></div>}
       </div>
       <button className="button-primary" type="submit" disabled={saving || uploadingCover}>{saving ? (ru ? "СОХРАНЯЕМ…" : "SAVING…") : (draft.id ? (ru ? "СОХРАНИТЬ ИЗМЕНЕНИЯ" : "SAVE CHANGES") : (ru ? "СОЗДАТЬ ТОВАР" : "CREATE PRODUCT"))} ↗</button>
     </form>
