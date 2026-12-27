@@ -28,20 +28,13 @@ type Credentials = {
   title: string;
   endpoint: string;
 };
-const products = [
-  ["movement-foundations", "Movement Foundations"],
-  ["commercial-flow", "Commercial Flow"],
-  ["heels-expression", "Heels Expression"],
-  ["arms-in-motion", "Arms in Motion"],
-  ["sensual-flow", "Sensual Flow"],
-  ["the-performer", "The Performer"],
-] as const;
 
 export function AdminBunnyManager({ locale }: { locale: Locale }) {
   const ru = locale === "ru";
   const inputRef = useRef<HTMLInputElement>(null);
   const uploadRef = useRef<tus.Upload | null>(null);
   const [videos, setVideos] = useState<VideoItem[]>([]);
+  const [productOptions, setProductOptions] = useState<Array<{ slug: string; title: string }>>([]);
   const [title, setTitle] = useState("");
   const [productSlug, setProductSlug] = useState("");
   const [kind, setKind] = useState<"TRAILER" | "FULL">("FULL");
@@ -69,6 +62,14 @@ export function AdminBunnyManager({ locale }: { locale: Locale }) {
 
   useEffect(() => {
     let active = true;
+    fetch("/api/admin/products", { cache: "no-store" })
+      .then(async (response) => {
+        const data = await response.json() as { items?: Array<{ slug: string; translations: { en?: { title: string }; ru?: { title: string } } }> };
+        if (!response.ok) throw new Error("Could not load product options.");
+        return data.items ?? [];
+      })
+      .then((items) => { if (active) setProductOptions(items.map((item) => ({ slug: item.slug, title: item.translations.en?.title ?? item.translations.ru?.title ?? item.slug }))); })
+      .catch(() => undefined);
     fetch("/api/admin/bunny/videos", { cache: "no-store" })
       .then(async (response) => {
         const data = await response.json() as { items?: VideoItem[]; error?: string };
@@ -199,7 +200,7 @@ export function AdminBunnyManager({ locale }: { locale: Locale }) {
       <div className="bunny-upload-form__top"><div><p className="eyebrow">{ru ? "НОВОЕ ВИДЕО" : "NEW VIDEO"}</p><h4>{ru ? "Загрузить урок" : "Upload a lesson"}</h4></div><span className="bunny-direct-badge">{ru?"ПРЯМАЯ ЗАГРУЗКА":"DIRECT UPLOAD"}</span></div>
       <label>{ru ? "Название видео" : "Video title"}<input value={title} onChange={event=>setTitle(event.target.value)} placeholder={ru?"Например: Arms Technique — Class 01":"e.g. Arms Technique — Class 01"} maxLength={200}/></label>
       <div className="bunny-form-row">
-        <label>{ru ? "Привязать к продукту" : "Attach to product"}<select value={productSlug} onChange={event=>setProductSlug(event.target.value)}><option value="">{ru?"Не привязывать пока":"Do not link yet"}</option>{products.map(([slug,name])=><option value={slug} key={slug}>{name}</option>)}</select></label>
+        <label>{ru ? "Привязать к продукту" : "Attach to product"}<select value={productSlug} onChange={event=>setProductSlug(event.target.value)}><option value="">{ru?"Не привязывать пока":"Do not link yet"}</option>{productOptions.map((product)=><option value={product.slug} key={product.slug}>{product.title}</option>)}</select></label>
         <label>{ru ? "Тип видео" : "Video type"}<select value={kind} onChange={event=>setKind(event.target.value as "TRAILER"|"FULL")}><option value="TRAILER">{ru?"Трейлер / превью":"Trailer / preview"}</option><option value="FULL">{ru?"Полный урок":"Full lesson"}</option></select></label>
       </div>
       <label className="bunny-file-picker">{ru ? "Видеофайл" : "Video file"}<input ref={inputRef} type="file" accept="video/mp4,video/quicktime,video/webm,video/x-m4v,video/mpeg,video/x-matroska" onChange={event=>setFile(event.target.files?.[0]??null)} disabled={uploading}/><span className="bunny-file-picker__surface"><strong>{file ? file.name : (ru?"Выбрать видеофайл с компьютера":"Choose a video file from your device")}</strong><small>{file ? `${(file.size/1024/1024).toFixed(1)} MB` : (ru?"MP4, MOV, WebM и другие распространённые форматы":"MP4, MOV, WebM and other common formats")}</small></span></label>
@@ -216,7 +217,7 @@ export function AdminBunnyManager({ locale }: { locale: Locale }) {
       {!loading&&videos.length===0&&<p className="bunny-list-state">{ru?"Пока нет загруженных видео. Загруженные файлы появятся здесь.":"No uploaded videos yet. Your uploads will appear here."}</p>}
       {!loading&&videos.map(video=><article className="bunny-video-row" key={video.videoId}>
         <div className="bunny-video-row__thumb" style={video.thumbnailUrl?{backgroundImage:`url("${video.thumbnailUrl}")`}:undefined}>{!video.thumbnailUrl&&<span>▶</span>}</div>
-        <div className="bunny-video-row__info"><strong>{video.title}</strong><small>{video.productSlug?products.find(([slug])=>slug===video.productSlug)?.[1]??video.productSlug:(ru?"Без привязки к продукту":"Not linked to a product")} · {video.kind==="TRAILER"?(ru?"ТРЕЙЛЕР":"TRAILER"):(ru?"ПОЛНЫЙ УРОК":"FULL LESSON")}</small><small>{video.durationSeconds?formatDuration(video.durationSeconds):video.availableResolutions||video.videoId}</small>{video.status==="PROCESSING"&&<div className="bunny-mini-progress"><span style={{width:`${video.encodeProgress}%`}}/></div>}</div>
+        <div className="bunny-video-row__info"><strong>{video.title}</strong><small>{video.productSlug?productOptions.find((product)=>product.slug===video.productSlug)?.title??video.productSlug:(ru?"Без привязки к продукту":"Not linked to a product")} · {video.kind==="TRAILER"?(ru?"ТРЕЙЛЕР":"TRAILER"):(ru?"ПОЛНЫЙ УРОК":"FULL LESSON")}</small><small>{video.durationSeconds?formatDuration(video.durationSeconds):video.availableResolutions||video.videoId}</small>{video.status==="PROCESSING"&&<div className="bunny-mini-progress"><span style={{width:`${video.encodeProgress}%`}}/></div>}</div>
         <span className={`bunny-video-status bunny-video-status--${video.status.toLowerCase()}`}>{video.status==="PROCESSING"?(ru?`КОДИРОВАНИЕ · ${video.encodeProgress}%`:`ENCODING · ${video.encodeProgress}%`):statusLabel(video.status)}</span>
       </article>)}
     </div>
