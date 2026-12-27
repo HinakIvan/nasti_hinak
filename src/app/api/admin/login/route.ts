@@ -12,7 +12,8 @@ export async function POST(request: NextRequest) {
     await new Promise((resolve) => setTimeout(resolve, 350));
     return NextResponse.json({ error: "Invalid password" }, { status: 401 });
   }
-  const session = createAdminSession();
+  let session: ReturnType<typeof createAdminSession>;
+  try { session = createAdminSession(); } catch { return NextResponse.json({ error: "ADMIN_SESSION_SECRET is missing or too short. Set it in Railway Variables." }, { status: 503 }); }
   const response = NextResponse.json({ ok: true });
   response.cookies.set(ADMIN_COOKIE, session.value, { ...adminSessionOptions, expires: new Date(session.expires * 1000) });
   return response;
