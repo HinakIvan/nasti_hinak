@@ -61,12 +61,24 @@ export function AdminBunnyManager({ locale }: { locale: Locale }) {
       setError("");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Could not load Bunny videos.");
-    } finally {
-      setLoading(false);
     }
   }, []);
 
-  useEffect(() => { void loadVideos(); }, [loadVideos]);
+  useEffect(() => {
+    let active = true;
+    fetch("/api/admin/bunny/videos", { cache: "no-store" })
+      .then(async (response) => {
+        const data = await response.json() as { items?: VideoItem[]; error?: string };
+        if (!response.ok) throw new Error(data.error ?? "Could not load Bunny videos.");
+        return data.items ?? [];
+      })
+      .then((items) => { if (active) setVideos(items); })
+      .catch((caught: unknown) => {
+        if (active) setError(caught instanceof Error ? caught.message : "Could not load Bunny videos.");
+      })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, []);
 
   async function handleUpload(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -183,7 +195,7 @@ export function AdminBunnyManager({ locale }: { locale: Locale }) {
       {loading&&<p className="bunny-list-state">{ru?"Загружаем список видео…":"Loading videos…"}</p>}
       {!loading&&videos.length===0&&<p className="bunny-list-state">{ru?"Пока нет загруженных видео. Загруженные файлы появятся здесь.":"No uploaded videos yet. Your uploads will appear here."}</p>}
       {!loading&&videos.map(video=><article className="bunny-video-row" key={video.videoId}>
-        <div className="bunny-video-row__thumb">{video.thumbnailUrl?<img src={video.thumbnailUrl} alt="" loading="lazy"/>:<span>▶</span>}</div>
+        <div className="bunny-video-row__thumb" style={video.thumbnailUrl?{backgroundImage:`url("${video.thumbnailUrl}")`}:undefined}>{!video.thumbnailUrl&&<span>▶</span>}</div>
         <div className="bunny-video-row__info"><strong>{video.title}</strong><small>{video.productSlug?products.find(([slug])=>slug===video.productSlug)?.[1]??video.productSlug:(ru?"Без привязки к продукту":"Not linked to a product")} · {video.kind==="TRAILER"?(ru?"ТРЕЙЛЕР":"TRAILER"):(ru?"ПОЛНЫЙ УРОК":"FULL LESSON")}</small><small>{video.durationSeconds?formatDuration(video.durationSeconds):video.availableResolutions||video.videoId}</small>{video.status==="PROCESSING"&&<div className="bunny-mini-progress"><span style={{width:`${video.encodeProgress}%`}}/></div>}</div>
         <span className={`bunny-video-status bunny-video-status--${video.status.toLowerCase()}`}>{video.status==="PROCESSING"?(ru?`КОДИРОВАНИЕ · ${video.encodeProgress}%`:`ENCODING · ${video.encodeProgress}%`):statusLabel(video.status)}</span>
       </article>)}
