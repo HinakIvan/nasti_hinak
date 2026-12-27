@@ -1,0 +1,7 @@
+"use client";
+import { useState, type FormEvent } from "react";
+export function AdminLogin(){
+ const [password,setPassword]=useState("");const [error,setError]=useState("");const [busy,setBusy]=useState(false);
+ async function submit(event:FormEvent<HTMLFormElement>){event.preventDefault();setBusy(true);setError("");try{const response=await fetch("/api/admin/login",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({password})});if(!response.ok){setError(response.status===401?"Неверный пароль. Попробуйте ещё раз.":"Не удалось выполнить вход.");return}window.location.reload()}catch{setError("Ошибка соединения. Попробуйте ещё раз.")}finally{setBusy(false)}}
+ return <main className="admin-login-page"><form className="admin-login-card" onSubmit={submit}><p className="eyebrow">NASTI HINAK / FRAME UP</p><span className="admin-login-mark">NH</span><h1>Admin access</h1><p className="admin-login-description">Закрытая панель управления сайтом</p><label htmlFor="admin-password">ADMIN PASSWORD</label><input id="admin-password" type="password" autoComplete="current-password" value={password} onChange={event=>setPassword(event.target.value)} required autoFocus/><button className="button-primary" type="submit" disabled={busy||!password}>{busy?"ПРОВЕРКА…":"ВОЙТИ В АДМИН-ПАНЕЛЬ"} <span>↗</span></button>{error&&<p className="admin-login-error" role="alert">{error}</p>}</form></main>
+}
