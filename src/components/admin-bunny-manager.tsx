@@ -99,8 +99,6 @@ export function AdminBunnyManager({ locale }: { locale: Locale }) {
         endpoint: credentialsData.endpoint,
         retryDelays: [0, 3000, 5000, 10000, 20000, 60000, 60000],
         chunkSize: 8 * 1024 * 1024,
-        storeFingerprintForResuming: true,
-        removeFingerprintOnSuccess: true,
         headers: {
           AuthorizationSignature: credentialsData.signature,
           AuthorizationExpire: String(credentialsData.expirationTime),
@@ -130,10 +128,6 @@ export function AdminBunnyManager({ locale }: { locale: Locale }) {
         },
       });
       uploadRef.current = upload;
-      const previousUploads = await upload.findPreviousUploads();
-      if (previousUploads.length > 0) {
-        upload.resumeFromPreviousUpload(previousUploads[0]);
-      }
       upload.start();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Upload could not be started.");
