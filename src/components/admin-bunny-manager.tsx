@@ -53,13 +53,12 @@ export function AdminBunnyManager({ locale }: { locale: Locale }) {
   const [notice, setNotice] = useState("");
 
   const loadVideos = useCallback(async () => {
-    setLoading(true);
-    setError("");
     try {
       const response = await fetch("/api/admin/bunny/videos", { cache: "no-store" });
       const data = await response.json() as { items?: VideoItem[]; error?: string };
       if (!response.ok) throw new Error(data.error ?? "Could not load Bunny videos.");
       setVideos(data.items ?? []);
+      setError("");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Could not load Bunny videos.");
     } finally {
@@ -161,7 +160,7 @@ export function AdminBunnyManager({ locale }: { locale: Locale }) {
   return <section className="bunny-manager">
     <div className="bunny-manager__heading">
       <div><p className="eyebrow">BUNNY STREAM / VIDEO LIBRARY 855114</p><h3>{ru ? "Видеотека Frame Up" : "Frame Up video library"}</h3><p>{ru ? "Видео загружаются напрямую с твоего устройства в Bunny, без передачи файлов через Railway." : "Videos upload directly from your device to Bunny without passing through Railway."}</p></div>
-      <button type="button" className="bunny-refresh" onClick={()=>void loadVideos()} disabled={loading}>{ru?"ОБНОВИТЬ":"REFRESH"} ↻</button>
+      <button type="button" className="bunny-refresh" onClick={()=>{setLoading(true);setError("");void loadVideos()}} disabled={loading}>{ru?"ОБНОВИТЬ":"REFRESH"} ↻</button>
     </div>
 
     <form className="bunny-upload-form" onSubmit={handleUpload}>
