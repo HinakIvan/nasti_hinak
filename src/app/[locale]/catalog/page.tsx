@@ -40,6 +40,7 @@ export default async function CatalogPage({ params }: { params: Promise<{ locale
       category,
       level,
       price: new Intl.NumberFormat(isRu ? "ru-RU" : "en-IE", { style: "currency", currency: product.currency }).format(product.priceCents / 100),
+      priceValue: product.priceCents / 100,
       tone: (["warm", "deep", "soft"] as const)[index % 3],
       label: String(index + 1).padStart(2, "0"),
       coverImageUrl: product.coverImageUrl,
