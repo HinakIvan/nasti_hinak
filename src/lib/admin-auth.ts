@@ -1,4 +1,4 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHmac, timingSafeEqual, scryptSync } from "node:crypto";
 import { cookies } from "next/headers";
 import type { NextRequest } from "next/server";
 
@@ -6,9 +6,10 @@ export const ADMIN_COOKIE = "frameup_admin_session";
 const SESSION_SECONDS = 60 * 60 * 12;
 
 function secret() {
-  const value = process.env.ADMIN_SESSION_SECRET;
-  if (!value || value.length < 32) throw new Error("ADMIN_SESSION_SECRET must be set to a random value of at least 32 characters.");
-  return value;
+  const password = process.env.ADMIN_PASSWORD;
+  if (!password) throw new Error("ADMIN_PASSWORD is not configured.");
+  // Derive the session-signing key from the single configured admin password.
+  return scryptSync(password, "nasti-hinak-frame-up-admin-session-v1", 32);
 }
 function signature(payload: string) {
   return createHmac("sha256", secret()).update(payload).digest("base64url");
