@@ -103,3 +103,5 @@
 .admin-cover-preview button{padding:8px 0;border:0;border-bottom:1px solid var(--border);background:none;color:#b99a82;font-size:7px;letter-spacing:.12em;cursor:pointer}
 .admin-notice--error{color:#e4aa9a}
 @media(max-width:700px){.admin-product-row{grid-template-columns:58px minmax(0,1fr);gap:11px}.admin-product-row__cover{width:58px}.admin-product-row__actions{grid-column:2;justify-content:flex-start}.admin-product-row__actions button{font-size:6px;padding:7px}.admin-cover-editor{grid-template-columns:1fr}.admin-cover-picker{justify-self:start}.product-detail__visual{width:min(100%,420px)}}
+
+.admin-cover-preview>div{width:92px;aspect-ratio:9/16;border:1px solid var(--border);background-color:#30231b}
