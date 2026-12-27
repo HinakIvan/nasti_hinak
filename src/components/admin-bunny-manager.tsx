@@ -52,15 +52,18 @@ export function AdminBunnyManager({ locale }: { locale: Locale }) {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
-  const loadVideos = useCallback(async () => {
+  const loadVideos = useCallback(async (): Promise<VideoItem[] | null> => {
     try {
       const response = await fetch("/api/admin/bunny/videos", { cache: "no-store" });
       const data = await response.json() as { items?: VideoItem[]; error?: string };
       if (!response.ok) throw new Error(data.error ?? "Could not load Bunny videos.");
-      setVideos(data.items ?? []);
+      const items = data.items ?? [];
+      setVideos(items);
       setError("");
+      return items;
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Could not load Bunny videos.");
+      return null;
     }
   }, []);
 
@@ -131,11 +134,28 @@ export function AdminBunnyManager({ locale }: { locale: Locale }) {
         onSuccess() {
           setUploading(false);
           uploadRef.current = null;
-          setNotice(ru ? "Файл загружен в Bunny. Сейчас идёт обработка видео." : "Upload sent to Bunny. Video encoding is now processing.");
+          setNotice(ru ? "Передача файла завершена. Проверяем, подтвердил ли Bunny получение видео…" : "File transfer finished. Checking whether Bunny has confirmed the video…");
           setFile(null);
           setTitle("");
           if (inputRef.current) inputRef.current.value = "";
-          void loadVideos();
+          void (async () => {
+            let confirmed = false;
+            for (let attempt = 0; attempt < 10; attempt += 1) {
+              await new Promise((resolve) => setTimeout(resolve, 2000));
+              const latest = await loadVideos();
+              const uploadedVideo = latest?.find((item) => item.videoId === credentialsData.videoId);
+              if (uploadedVideo && uploadedVideo.status !== "CREATED") {
+                setNotice(ru ? "Bunny подтвердил получение файла. Видео обрабатывается." : "Bunny has confirmed the file. Video processing has started.");
+                confirmed = true;
+                break;
+              }
+            }
+            if (!confirmed) {
+              setNotice(ru
+                ? "Передача из браузера завершилась, но Bunny пока всё ещё показывает «ОЖИДАЕТ ФАЙЛ». Не загружай этот файл повторно; обнови список и проверь запись в Bunny Stream."
+                : "The browser transfer finished, but Bunny still reports “WAITING FOR FILE”. Do not upload the same file again yet; refresh the list and check the video in Bunny Stream.");
+            }
+          })();
         },
       });
       uploadRef.current = upload;
