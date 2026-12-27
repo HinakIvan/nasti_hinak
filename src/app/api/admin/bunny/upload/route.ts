@@ -16,14 +16,7 @@ function sameSiteRequest(request: NextRequest) {
   return originHost === expectedHost;
 }
 
-const allowedProductSlugs = new Set([
-  "movement-foundations",
-  "commercial-flow",
-  "heels-expression",
-  "arms-in-motion",
-  "sensual-flow",
-  "the-performer",
-]);
+
 
 export async function POST(request: NextRequest) {
   if (!sameSiteRequest(request)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
@@ -38,8 +31,10 @@ export async function POST(request: NextRequest) {
   const fileType = typeof body.fileType === "string" ? body.fileType.trim().toLowerCase() : "";
 
   if (!title || title.length > 200) return NextResponse.json({ error: "Video title must be between 1 and 200 characters." }, { status: 400 });
-  if (productSlug !== null && (typeof productSlug !== "string" || !allowedProductSlugs.has(productSlug))) {
-    return NextResponse.json({ error: "Choose a valid product or leave it unassigned." }, { status: 400 });
+  if (productSlug !== null && typeof productSlug !== "string") return NextResponse.json({ error: "Choose a valid product or leave it unassigned." }, { status: 400 });
+  if (typeof productSlug === "string") {
+    const linkedProduct = await prisma.product.findUnique({ where: { slug: productSlug }, select: { id: true } });
+    if (!linkedProduct) return NextResponse.json({ error: "Choose an existing product or leave it unassigned." }, { status: 400 });
   }
   if (kind !== "TRAILER" && kind !== "FULL") return NextResponse.json({ error: "Choose Trailer or Full lesson." }, { status: 400 });
   if (!fileType.startsWith("video/")) return NextResponse.json({ error: "Choose a valid video file." }, { status: 400 });
