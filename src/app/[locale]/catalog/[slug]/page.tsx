@@ -41,9 +41,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
         <Link href={`/${locale}/catalog`} className="text-link">← {isRu ? "НАЗАД В КАТАЛОГ" : "BACK TO COLLECTION"}</Link>
         <div className="product-detail__grid">
           <div className="product-detail__visual">
-            <span className="product-detail__visual-label">FRAME UP / {category}</span>
-            <span className="product-detail__visual-figure" aria-hidden="true" />
-            <span className="product-detail__visual-caption">{isRu ? "ВИДЕО-ПРЕВЬЮ БУДЕТ ДОБАВЛЕНО" : "VIDEO PREVIEW TO BE ADDED"}</span>
+            {trailerEmbedUrl ? <iframe className="product-detail__trailer" src={trailerEmbedUrl} title={product.title} allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture;" allowFullScreen /> : <><span className="product-detail__visual-label">FRAME UP / {category}</span><span className="product-detail__visual-figure" aria-hidden="true" /><span className="product-detail__visual-caption">{isRu ? "ВИДЕО-ПРЕВЬЮ БУДЕТ ДОБАВЛЕНО" : "VIDEO PREVIEW TO BE ADDED"}</span></>}
           </div>
           <div className="product-detail__info">
             <p className="eyebrow">{category}</p>
