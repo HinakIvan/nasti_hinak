@@ -68,7 +68,7 @@ export function AdminBunnyManager({ locale }: { locale: Locale }) {
         if (!response.ok) throw new Error("Could not load product options.");
         return data.items ?? [];
       })
-      .then((items) => { if (active) setProductOptions(items.map((item) => ({ slug: item.slug, title: item.translations.en?.title ?? item.translations.ru?.title ?? item.slug }))); })
+      .then((items) => { if (active) setProductOptions(items.map((item) => ({ slug: item.slug, title: item.translations[ru ? "ru" : "en"]?.title ?? item.translations.en?.title ?? item.translations.ru?.title ?? item.slug }))); })
       .catch(() => undefined);
     fetch("/api/admin/bunny/videos", { cache: "no-store" })
       .then(async (response) => {
