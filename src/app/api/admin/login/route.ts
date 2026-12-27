@@ -6,7 +6,9 @@ export async function POST(request: NextRequest) {
   if (origin && origin !== request.nextUrl.origin) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   let body: { password?: unknown };
   try { body = await request.json(); } catch { return NextResponse.json({ error: "Invalid request" }, { status: 400 }); }
-  let valid = false;\n  try { valid = typeof body.password === "string" && body.password.length <= 256 && verifyAdminPassword(body.password); } catch { return NextResponse.json({ error: "Admin environment variables are not configured" }, { status: 503 }); }\n  if (!valid) {
+  let valid = false;
+  try { valid = typeof body.password === "string" && body.password.length <= 256 && verifyAdminPassword(body.password); } catch { return NextResponse.json({ error: "Admin environment variables are not configured" }, { status: 503 }); }
+  if (!valid) {
     await new Promise((resolve) => setTimeout(resolve, 350));
     return NextResponse.json({ error: "Invalid password" }, { status: 401 });
   }
